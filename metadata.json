@@ -1,0 +1,6 @@
+{
+  "name": "중심업무 학원 관리 프로그램",
+  "description": "학원 수납, 원생, 상담, 출결, 퇴원생, 시간표 및 차량 관리를 통합 지원하는 고성능 중심업무 관리 시스템",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
