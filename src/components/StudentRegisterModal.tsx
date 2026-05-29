@@ -12,9 +12,10 @@ interface StudentRegisterModalProps {
   onClose: () => void;
   onSave: (student: Omit<Student, 'id' | 'attendanceRate'>) => void;
   editingStudent?: Student | null;
+  isReadOnly?: boolean;
 }
 
-export default function StudentRegisterModal({ isOpen, onClose, onSave, editingStudent }: StudentRegisterModalProps) {
+export default function StudentRegisterModal({ isOpen, onClose, onSave, editingStudent, isReadOnly = false }: StudentRegisterModalProps) {
   const [name, setName] = useState('');
   const [age, setAge] = useState<number | string>('');
   const [gradeClass, setGradeClass] = useState('');
@@ -83,6 +84,7 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isReadOnly) return;
     if (!name.trim()) {
       alert('학생명을 입력해 주세요.');
       return;
@@ -120,7 +122,7 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
         {/* Title Bar like Classic App */}
         <div className="bg-gradient-to-r from-sky-600 to-sky-400 px-4 py-2 flex items-center justify-between text-white border-b border-sky-700">
           <div className="flex items-center gap-1.5 font-bold text-sm tracking-wide">
-            <span>{editingStudent ? '원생 정보 수정' : '학생등록'}</span>
+            <span>{isReadOnly ? '원생 상세 정보 열람' : (editingStudent ? '원생 정보 수정' : '학생등록')}</span>
           </div>
           <button 
             onClick={onClose}
@@ -140,9 +142,10 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="flex-1 bg-white border border-slate-300 px-2 py-1 rounded outline-sky-400 font-medium"
+                  className="flex-1 bg-white border border-slate-300 px-2 py-1 rounded outline-sky-400 font-medium disabled:bg-slate-100 disabled:text-slate-600"
                   placeholder="예: 김철수"
                   required
+                  disabled={isReadOnly}
                 />
               </div>
 
@@ -152,8 +155,9 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                   type="number"
                   value={age}
                   onChange={(e) => setAge(e.target.value)}
-                  className="flex-1 bg-white border border-slate-300 px-2 py-1 rounded outline-sky-400"
+                  className="flex-1 bg-white border border-slate-300 px-2 py-1 rounded outline-sky-400 disabled:bg-slate-100 disabled:text-slate-600"
                   placeholder="예: 12"
+                  disabled={isReadOnly}
                 />
               </div>
 
@@ -164,15 +168,17 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                     type="text"
                     value={schoolGrade}
                     onChange={(e) => setSchoolGrade(e.target.value)}
-                    className="w-1/2 bg-white border border-slate-300 px-2 py-0.5 rounded outline-sky-400"
+                    className="w-1/2 bg-white border border-slate-300 px-2 py-0.5 rounded outline-sky-400 disabled:bg-slate-100 disabled:text-slate-600"
                     placeholder="5학년"
+                    disabled={isReadOnly}
                   />
                   <input
                     type="text"
                     value={schoolName}
                     onChange={(e) => setSchoolName(e.target.value)}
-                    className="w-1/2 bg-white border border-slate-300 px-2 py-0.5 rounded outline-sky-400"
+                    className="w-1/2 bg-white border border-slate-300 px-2 py-0.5 rounded outline-sky-400 disabled:bg-slate-100 disabled:text-slate-600"
                     placeholder="매탄초"
+                    disabled={isReadOnly}
                   />
                 </div>
               </div>
@@ -183,8 +189,9 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                   type="text"
                   value={gradeClass}
                   onChange={(e) => setGradeClass(e.target.value)}
-                  className="flex-1 bg-white border border-slate-300 px-2 py-1 rounded outline-sky-400"
+                  className="flex-1 bg-white border border-slate-300 px-2 py-1 rounded outline-sky-400 disabled:bg-slate-100 disabled:text-slate-600"
                   placeholder="예: 수학A반"
+                  disabled={isReadOnly}
                 />
               </div>
 
@@ -194,7 +201,8 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                   type="text"
                   value={fatherName}
                   onChange={(e) => setFatherName(e.target.value)}
-                  className="flex-1 bg-white border border-slate-300 px-2 py-1 rounded outline-sky-400"
+                  className="flex-1 bg-white border border-slate-300 px-2 py-1 rounded outline-sky-400 disabled:bg-slate-100 disabled:text-slate-600"
+                  disabled={isReadOnly}
                 />
               </div>
 
@@ -204,7 +212,8 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                   type="text"
                   value={motherName}
                   onChange={(e) => setMotherName(e.target.value)}
-                  className="flex-1 bg-white border border-slate-300 px-2 py-1 rounded outline-sky-400"
+                  className="flex-1 bg-white border border-slate-300 px-2 py-1 rounded outline-sky-400 disabled:bg-slate-100 disabled:text-slate-600"
+                  disabled={isReadOnly}
                 />
               </div>
 
@@ -214,8 +223,9 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                   type="text"
                   value={phoneStudent}
                   onChange={(e) => setPhoneStudent(e.target.value)}
-                  className="flex-1 bg-white border border-slate-300 px-2 py-1 rounded outline-sky-400"
+                  className="flex-1 bg-white border border-slate-300 px-2 py-1 rounded outline-sky-400 disabled:bg-slate-100 disabled:text-slate-600"
                   placeholder="010-0000-0000"
+                  disabled={isReadOnly}
                 />
               </div>
 
@@ -225,8 +235,9 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                   type="text"
                   value={phoneParent}
                   onChange={(e) => setPhoneParent(e.target.value)}
-                  className="flex-1 bg-white border border-slate-300 px-2 py-1 rounded outline-sky-400"
+                  className="flex-1 bg-white border border-slate-300 px-2 py-1 rounded outline-sky-400 disabled:bg-slate-100 disabled:text-slate-600"
                   placeholder="010-0000-0000"
+                  disabled={isReadOnly}
                 />
               </div>
 
@@ -241,6 +252,7 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                         checked={shuttleBus === '1호차'}
                         onChange={() => setShuttleBus('1호차')}
                         className="scale-110 accent-sky-500"
+                        disabled={isReadOnly}
                       />
                       <span>1호차 (봉고)</span>
                     </label>
@@ -251,6 +263,7 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                         checked={shuttleBus === '2호차'}
                         onChange={() => setShuttleBus('2호차')}
                         className="scale-110 accent-sky-500"
+                        disabled={isReadOnly}
                       />
                       <span>2호차 (버스)</span>
                     </label>
@@ -263,6 +276,7 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                         checked={shuttleBus === '개인등원'}
                         onChange={() => setShuttleBus('개인등원')}
                         className="scale-110 accent-sky-500"
+                        disabled={isReadOnly}
                       />
                       <span>개인등원</span>
                     </label>
@@ -271,8 +285,9 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                         type="text"
                         value={shuttleDetail}
                         onChange={(e) => setShuttleDetail(e.target.value)}
-                        className="flex-1 bg-white border border-slate-300 px-1.5 py-0.5 rounded text-[10px]"
+                        className="flex-1 bg-white border border-slate-300 px-1.5 py-0.5 rounded text-[10px] disabled:bg-slate-100 disabled:text-slate-600"
                         placeholder="Ex) 부모님 차"
+                        disabled={isReadOnly}
                       />
                     )}
                   </div>
@@ -288,8 +303,9 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                   type="text"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="flex-1 bg-white border border-slate-300 px-2 py-1 rounded outline-sky-400"
+                  className="flex-1 bg-white border border-slate-300 px-2 py-1 rounded outline-sky-400 disabled:bg-slate-100 disabled:text-slate-600"
                   placeholder="예: 서울시 서초구 ..."
+                  disabled={isReadOnly}
                 />
               </div>
 
@@ -299,8 +315,9 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                   type="text"
                   value={zipCode}
                   onChange={(e) => setZipCode(e.target.value)}
-                  className="flex-1 bg-white border border-slate-300 px-2 py-1 rounded outline-sky-400"
+                  className="flex-1 bg-white border border-slate-300 px-2 py-1 rounded outline-sky-400 disabled:bg-slate-100 disabled:text-slate-600"
                   placeholder="12345"
+                  disabled={isReadOnly}
                 />
               </div>
 
@@ -314,6 +331,7 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                       checked={gender === '남'}
                       onChange={() => setGender('남')}
                       className="accent-sky-500"
+                      disabled={isReadOnly}
                     />
                     <span>남</span>
                   </label>
@@ -324,6 +342,7 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                       checked={gender === '여'}
                       onChange={() => setGender('여')}
                       className="accent-sky-500"
+                      disabled={isReadOnly}
                     />
                     <span>여</span>
                   </label>
@@ -340,6 +359,7 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                       checked={status === '재학중'}
                       onChange={() => setStatus('재학중')}
                       className="accent-emerald-500"
+                      disabled={isReadOnly}
                     />
                     <span className="font-semibold text-emerald-700 bg-emerald-50 px-1 rounded">재학중</span>
                   </label>
@@ -350,6 +370,7 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                       checked={status === '퇴원'}
                       onChange={() => setStatus('퇴원')}
                       className="accent-rose-500"
+                      disabled={isReadOnly}
                     />
                     <span className="font-semibold text-rose-700 bg-rose-50 px-1 rounded">퇴원</span>
                   </label>
@@ -360,6 +381,7 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                       checked={status === '휴학'}
                       onChange={() => setStatus('휴학')}
                       className="accent-amber-500"
+                      disabled={isReadOnly}
                     />
                     <span className="font-semibold text-amber-700 bg-amber-50 px-1 rounded">휴학</span>
                   </label>
@@ -371,7 +393,8 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                 <select
                   value={level}
                   onChange={(e) => setLevel(e.target.value as 'A' | 'B' | 'C')}
-                  className="bg-white border border-slate-300 px-2 py-1 rounded outline-sky-400"
+                  className="bg-white border border-slate-300 px-2 py-1 rounded outline-sky-400 disabled:bg-slate-100 disabled:text-slate-600"
+                  disabled={isReadOnly}
                 >
                   <option value="A">A 등급 (기초)</option>
                   <option value="B">B 등급 (보통)</option>
@@ -385,7 +408,8 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                   type="number"
                   value={paidAmount}
                   onChange={(e) => setPaidAmount(Number(e.target.value))}
-                  className="flex-1 bg-white border border-slate-300 px-2 py-1 rounded font-bold text-emerald-700"
+                  className="flex-1 bg-white border border-slate-300 px-2 py-1 rounded font-bold text-emerald-700 disabled:bg-slate-100 disabled:text-slate-600"
+                  disabled={isReadOnly}
                 />
               </div>
 
@@ -395,7 +419,8 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                   type="number"
                   value={unpaidAmount}
                   onChange={(e) => setUnpaidAmount(Number(e.target.value))}
-                  className="flex-1 bg-white border border-slate-300 px-2 py-1 rounded font-bold text-rose-700"
+                  className="flex-1 bg-white border border-slate-300 px-2 py-1 rounded font-bold text-rose-700 disabled:bg-slate-100 disabled:text-slate-600"
+                  disabled={isReadOnly}
                 />
               </div>
 
@@ -405,8 +430,9 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
                 <textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full h-24 bg-yellow-100 border border-amber-300 p-2 rounded text-slate-800 font-mono text-xs shadow-inner outline-amber-400 resize-none"
+                  className="w-full h-24 bg-yellow-105 border border-amber-300 p-2 rounded text-slate-800 font-mono text-xs shadow-inner outline-amber-400 resize-none disabled:bg-amber-50 disabled:text-slate-600"
                   placeholder="학부모 피드백 전달 및 특이사항 기입..."
+                  disabled={isReadOnly}
                 />
               </div>
             </div>
@@ -416,16 +442,18 @@ export default function StudentRegisterModal({ isOpen, onClose, onSave, editingS
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-slate-300 hover:bg-slate-400 border border-slate-400 text-slate-850 font-bold rounded cursor-pointer transition-colors"
+              className="px-5 py-2 bg-slate-300 hover:bg-slate-400 border border-slate-400 text-slate-850 font-bold rounded cursor-pointer transition-colors"
             >
-              취소
+              종료 / 닫기
             </button>
-            <button
-              type="submit"
-              className="px-6 py-2 bg-sky-500 hover:bg-sky-600 border border-sky-600 text-white font-bold rounded cursor-pointer transition-colors shadow-md"
-            >
-              등록완료
-            </button>
+            {!isReadOnly && (
+              <button
+                type="submit"
+                className="px-6 py-2 bg-sky-500 hover:bg-sky-600 border border-sky-600 text-white font-bold rounded cursor-pointer transition-colors shadow-md"
+              >
+                등록완료
+              </button>
+            )}
           </div>
         </form>
       </div>

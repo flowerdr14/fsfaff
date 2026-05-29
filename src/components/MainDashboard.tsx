@@ -13,9 +13,10 @@ interface MainDashboardProps {
   onNavigate: (tab: string) => void;
   onOpenConfig: () => void;
   onOpenMemo: () => void;
+  appMemo: string;
 }
 
-export default function MainDashboard({ onNavigate, onOpenConfig, onOpenMemo }: MainDashboardProps) {
+export default function MainDashboard({ onNavigate, onOpenConfig, onOpenMemo, appMemo }: MainDashboardProps) {
   const cards = [
     { 
       id: '출결관리', 
@@ -69,15 +70,6 @@ export default function MainDashboard({ onNavigate, onOpenConfig, onOpenMemo }: 
       shadowColor: 'shadow-purple-100'
     },
     { 
-      id: '각종인쇄', 
-      label: '각종인쇄', 
-      icon: Printer, 
-      bgColor: 'bg-amber-500', 
-      textColor: 'text-white',
-      shadowColor: 'shadow-amber-100',
-      action: 'print'
-    },
-    { 
       id: '차량관리', 
       label: '차량관리', 
       icon: Bus, 
@@ -89,24 +81,23 @@ export default function MainDashboard({ onNavigate, onOpenConfig, onOpenMemo }: 
 
   return (
     <div className="w-full h-full flex flex-col bg-gradient-to-br from-sky-50 via-sky-100 to-white p-8 overflow-y-auto select-none">
-      {/* Dynamic Title Card */}
-      <div className="max-w-4xl mx-auto w-full mb-8 mt-4 bg-white bg-opacity-70 backdrop-blur-md rounded-xl p-6 border border-sky-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2">
-            <span className="w-2.5 h-6 bg-sky-500 rounded-xs inline-block"></span>
-            중심업무 통합 학원 관리 솔루션
-          </h1>
-          <p className="text-slate-500 text-xs mt-1 font-medium">
-            전체 수납, 출결, 원생 상담, 퇴원 정보, 교재 및 셔틀버스 운행 데이터를 중앙에서 안전하게 실시간 관리합니다.
-          </p>
+      {/* Yellow Sticky-Note Memo Card Widget replacing Image 1 Banner */}
+      <div className="max-w-4xl mx-auto w-full mb-8 mt-4 bg-amber-50 border border-amber-300 rounded-xl p-5 shadow-md flex flex-col gap-3 relative font-sans animate-fade-in">
+        <div className="flex items-center justify-between border-b border-amber-200 pb-2">
+          <div className="flex items-center gap-2 text-amber-800 font-bold">
+            <span className="text-base">📌</span>
+            <span className="text-sm tracking-tight font-extrabold text-amber-900">학원 종합 공지 / 실시간 인계 메모판</span>
+          </div>
+          <button
+            onClick={onOpenMemo}
+            className="flex items-center gap-1 px-3 py-1 bg-white hover:bg-amber-100 border border-amber-300 rounded text-[11px] font-bold text-amber-850 active:scale-95 cursor-pointer transition-all shadow-3xs"
+          >
+            <span>✏️ 메모장 편집하기</span>
+          </button>
         </div>
-        <div className="flex gap-2">
-          <div className="px-3 py-1.5 bg-sky-100 rounded-md text-sky-800 border border-sky-200 text-xs font-bold font-mono">
-            STATUS: ACTIVE
-          </div>
-          <div className="px-3 py-1.5 bg-slate-100 rounded-md text-slate-700 border border-slate-200 text-xs font-bold font-mono">
-            SYS: 2026-05-28
-          </div>
+        
+        <div className="text-slate-850 text-xs leading-relaxed font-semibold font-mono whitespace-pre-wrap bg-white bg-opacity-70 p-4 rounded border border-amber-200 shadow-inner min-h-[5rem]">
+          {appMemo || "★ 등록된 전사 인계 메모가 없습니다. '메모장 편집하기'를 눌러 메모를 보완해 보세요."}
         </div>
       </div>
 
@@ -124,8 +115,6 @@ export default function MainDashboard({ onNavigate, onOpenConfig, onOpenMemo }: 
                   onOpenMemo();
                 } else if (card.action === 'staff') {
                   alert('직원(강사) 관리 패널: 데모 데이터가 로드되었습니다. 강사 총 4명 재직 중.');
-                } else if (card.action === 'print') {
-                  alert('현 리스트 인쇄 미리보기가 생성되었습니다. 프린터를 검색 중입니다...');
                 } else {
                   onNavigate(card.id);
                 }
@@ -137,9 +126,6 @@ export default function MainDashboard({ onNavigate, onOpenConfig, onOpenMemo }: 
               </div>
               <span className="text-sm font-bold text-slate-800 tracking-wide font-sans group-hover:text-sky-600 transition-colors">
                 {card.label}
-              </span>
-              <span className="text-[10px] text-slate-400 mt-1 uppercase font-mono">
-                Click to open
               </span>
             </button>
           );

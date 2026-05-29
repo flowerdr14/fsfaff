@@ -94,12 +94,24 @@ export default function App() {
     return localStorage.getItem('ac_appmemo') || '★ 금학기 전체 교재 수령 확인 완료 요망\n★ 신입 원생 1호차 임시 증차 수동 배차 체크하기';
   });
 
-  useEffect(() => {
-    localStorage.setItem('ac_appmemo', appMemo);
-  }, [appMemo]);
+  const [tempMemo, setTempMemo] = useState<string>('');
+
+  const handleOpenMemo = () => {
+    setTempMemo(appMemo);
+    setIsMemoOpen(true);
+  };
+
+  const handleSaveAppMemo = () => {
+    setAppMemo(tempMemo);
+    localStorage.setItem('ac_appmemo', tempMemo);
+    alert('시스템 메모가 저장되었습니다.');
+    setIsMemoOpen(false);
+  };
 
   // Modal Control States
   const [isStudentModalOpen, setIsStudentModalOpen] = useState(false);
+  const [isStudentReadOnly, setIsStudentReadOnly] = useState(false);
+  const [isTerminated, setIsTerminated] = useState(false);
   const [isDischargeModalOpen, setIsDischargeModalOpen] = useState(false);
   const [isMemoOpen, setIsMemoOpen] = useState(false);
   const [isConfigOpen, setIsConfigOpen] = useState(false);
@@ -135,22 +147,49 @@ export default function App() {
       alert('모든 단체 수강반 학적 자동 전환 배치가 성공적으로 처리되었습니다.');
     } else if (actionId === '각종인쇄') {
       window.print();
+    } else if (actionId === '종료') {
+      setIsTerminated(true);
     }
   };
 
   // Save/Edit Student Handler
   const handleSaveStudent = (studentData: Omit<Student, 'id' | 'attendanceRate'>) => {
-    if (editingStudent) {
-      setStudents(prev => prev.map(s => s.id === editingStudent.id ? { ...s, ...studentData } : s));
-      alert(`${studentData.name} 학생의 정보가 정상적으로 수정되었습니다.`);
-    } else {
-      const newSt: Student = {
-        ...studentData,
-        id: `st-${Date.now()}`,
-        attendanceRate: 100
+    if (studentData.status === '퇴원') {
+      const newDis: DischargeRecord = {
+        id: `dis-${Date.now()}`,
+        studentName: studentData.name,
+        age: studentData.age,
+        gradeClass: studentData.gradeClass,
+        fatherName: studentData.fatherName,
+        motherName: studentData.motherName,
+        phoneStudent: studentData.phoneStudent,
+        phoneParent: studentData.phoneParent,
+        reasonSummary: studentData.notes ? (studentData.notes.length > 30 ? studentData.notes.substring(0, 30) + '...' : studentData.notes) : '원생인적수정 시 퇴원처리 완료',
+        registrationDate: studentData.registrationDate,
+        dischargeDate: new Date().toISOString().split('T')[0],
+        reasonDetail: studentData.notes || '인적 인계 상태 수정 과정에서 퇴원 처리되었습니다.',
+        status: '퇴원'
       };
-      setStudents(prev => [...prev, newSt]);
-      alert(`${studentData.name} 학생이 새로 등록되었습니다.`);
+
+      if (editingStudent) {
+        setStudents(prev => prev.filter(s => s.id !== editingStudent.id));
+      }
+      setDischarges(prev => [newDis, ...prev]);
+      setCurrentTab('퇴원생관리');
+      alert(`${studentData.name} 학생의 상태가 '퇴원'으로 정상 변경되어 [퇴원생관리]로 이동 보존조치되었습니다.`);
+    } else {
+      if (editingStudent) {
+        setStudents(prev => prev.map(s => s.id === editingStudent.id ? { ...s, ...studentData } : s));
+        alert(`${studentData.name} 학생의 정보가 정상적으로 수정되었습니다.`);
+      } else {
+        const newSt: Student = {
+          ...studentData,
+          id: `st-${Date.now()}`,
+          attendanceRate: 100
+        };
+        setStudents(prev => [...prev, newSt]);
+        alert(`${studentData.name} 학생이 새로 등록되었습니다.`);
+      }
     }
     setIsStudentModalOpen(false);
     setEditingStudent(null);
@@ -208,6 +247,34 @@ export default function App() {
 
   const selectedDashboardStudent = students.find(s => s.id === activeStudentInDashboard) || students[0];
 
+  if (isTerminated) {
+    return (
+      <div className="w-full h-screen bg-slate-900 flex items-center justify-center p-6 text-white font-mono select-none">
+        <div className="max-w-md w-full bg-slate-950 border border-slate-800 rounded-lg p-8 shadow-2xl flex flex-col items-center text-center gap-6 animate-fade-in animate-duration-300">
+          <div className="w-16 h-16 rounded-full bg-rose-950/50 border border-rose-500/30 flex items-center justify-center text-rose-500 text-3xl font-bold animate-pulse">
+            ✕
+          </div>
+          <div className="flex flex-col gap-2">
+            <h1 className="text-xl font-bold tracking-tight text-slate-100">프로그램이 완전히 종료되었습니다</h1>
+            <p className="text-xs text-slate-400">데이터와 로컬 장적 백업이 안전하게 동기화되었습니다.</p>
+          </div>
+          <div className="w-full h-[1px] bg-slate-800"></div>
+          <div className="flex flex-col gap-1.5 text-left text-slate-500 text-[11px] w-full bg-slate-900 border border-slate-950 rounded p-3 font-mono">
+            <div>&gt; backup_status: SUCCESS (local_storage synced)</div>
+            <div>&gt; session_status: CLOSED</div>
+            <div>&gt; applet_engine: STANDBY</div>
+          </div>
+          <button 
+            onClick={() => window.location.reload()}
+            className="w-full py-2 border border-sky-500 hover:bg-sky-500/10 text-sky-400 hover:text-sky-300 font-bold text-xs rounded transition-all cursor-pointer active:scale-[0.98]"
+          >
+            프로그램 다시 시작 (새로고침)
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full h-screen flex flex-col bg-slate-50 font-sans overflow-hidden select-none text-slate-800">
       {/* Top Main Navigation & Tabs */}
@@ -232,7 +299,8 @@ export default function App() {
             <MainDashboard 
               onNavigate={setCurrentTab}
               onOpenConfig={() => setIsConfigOpen(true)}
-              onOpenMemo={() => setIsMemoOpen(true)}
+              onOpenMemo={handleOpenMemo}
+              appMemo={appMemo}
             />
           )}
 
@@ -324,8 +392,17 @@ export default function App() {
                           <td className={`px-4 py-2.5 text-right font-black font-mono ${st.unpaidAmount > 0 ? 'text-rose-600 bg-rose-50/50' : 'text-slate-400'}`}>
                             {st.unpaidAmount > 0 ? `${st.unpaidAmount.toLocaleString()}원` : '0원'}
                           </td>
-                          <td className="px-4 py-2.5 text-slate-500 text-[11px] font-medium leading-normal">
-                            {st.unpaidReason || st.notes || '-'}
+                          <td className="px-2 py-1 bg-white focus-within:bg-sky-50 transition-colors">
+                            <input
+                              type="text"
+                              value={st.unpaidReason || ''}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setStudents(prev => prev.map(s => s.id === st.id ? { ...s, unpaidReason: val } : s));
+                              }}
+                              className="w-full bg-transparent hover:bg-slate-55 focus:bg-white border border-transparent focus:border-sky-300 rounded px-2.5 py-1 text-slate-850 font-bold text-xs outline-none transition-all"
+                              placeholder="수납 비고 메모..."
+                            />
                           </td>
                         </tr>
                       ))
@@ -364,6 +441,7 @@ export default function App() {
                     id="add-student-btn"
                     onClick={() => {
                       setEditingStudent(null);
+                      setIsStudentReadOnly(false);
                       setIsStudentModalOpen(true);
                     }}
                     className="flex items-center gap-1.5 px-4 py-1.5 bg-sky-500 hover:bg-sky-600 font-bold border border-sky-600 text-white text-xs rounded transition-all cursor-pointer whitespace-nowrap shadow-xs active:scale-95"
@@ -398,7 +476,13 @@ export default function App() {
                       filteredStudents.map((st, index) => (
                         <tr 
                           key={st.id} 
-                          className="hover:bg-sky-50 border-b border-slate-200 divide-x divide-slate-200 odd:bg-slate-50 bg-white"
+                          onDoubleClick={() => {
+                            setEditingStudent(st);
+                            setIsStudentReadOnly(true);
+                            setIsStudentModalOpen(true);
+                          }}
+                          className="hover:bg-sky-50 border-b border-slate-200 divide-x divide-slate-200 odd:bg-slate-50 bg-white cursor-pointer select-none transition-colors"
+                          title="학생 더블클릭 -> 상세 정보 열람"
                         >
                           <td className="px-4 py-2.5 text-center font-mono font-semibold text-slate-500">{index + 1}</td>
                           <td className="px-4 py-2.5 font-bold text-slate-800">{st.name}</td>
@@ -420,6 +504,7 @@ export default function App() {
                               <button
                                 onClick={() => {
                                   setEditingStudent(st);
+                                  setIsStudentReadOnly(false);
                                   setIsStudentModalOpen(true);
                                 }}
                                 className="flex items-center gap-1 px-2 py-0.5 border border-slate-300 rounded bg-white hover:bg-slate-50 text-slate-700 cursor-pointer text-[11px]"
@@ -1246,18 +1331,42 @@ export default function App() {
                   </select>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-3 text-xs">
-                  <div className="flex items-center gap-2 bg-white px-3 py-1 rounded border border-sky-100">
-                    <span className="font-bold text-slate-400">차량종류:</span>
-                    <span className="font-bold text-slate-800">
-                      {shuttles.find(s => s.id === selectedShuttleId)?.type}
-                    </span>
+                <div className="flex flex-col sm:flex-row gap-3 text-xs w-full sm:w-auto">
+                  <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded border border-sky-200 shadow-3xs flex-1 sm:flex-initial">
+                    <span className="font-bold text-slate-400 shrink-0">차량종류:</span>
+                    <input
+                      type="text"
+                      value={shuttles.find(s => s.id === selectedShuttleId)?.type || ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setShuttles(prev => prev.map(sh => {
+                          if (sh.id === selectedShuttleId) {
+                            return { ...sh, type: val };
+                          }
+                          return sh;
+                        }));
+                      }}
+                      className="font-bold text-slate-800 outline-none focus:bg-sky-50 px-1.5 py-0.5 rounded border border-transparent focus:border-slate-300 w-36 transition-colors"
+                      placeholder="차종 입력..."
+                    />
                   </div>
-                  <div className="flex items-center gap-2 bg-white px-3 py-1 rounded border border-sky-100">
-                    <span className="font-bold text-slate-400">차량번호:</span>
-                    <span className="font-bold font-mono text-slate-800">
-                      {shuttles.find(s => s.id === selectedShuttleId)?.number}
-                    </span>
+                  <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded border border-sky-200 shadow-3xs flex-1 sm:flex-initial">
+                    <span className="font-bold text-slate-400 shrink-0">차량번호:</span>
+                    <input
+                      type="text"
+                      value={shuttles.find(s => s.id === selectedShuttleId)?.number || ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setShuttles(prev => prev.map(sh => {
+                          if (sh.id === selectedShuttleId) {
+                            return { ...sh, number: val };
+                          }
+                          return sh;
+                        }));
+                      }}
+                      className="font-bold font-mono text-slate-850 outline-none focus:bg-sky-50 px-1.5 py-0.5 rounded border border-transparent focus:border-slate-300 w-32 transition-colors"
+                      placeholder="차량번호 입력..."
+                    />
                   </div>
                 </div>
               </div>
@@ -1714,6 +1823,7 @@ export default function App() {
         onClose={() => setIsStudentModalOpen(false)}
         onSave={handleSaveStudent}
         editingStudent={editingStudent}
+        isReadOnly={isStudentReadOnly}
       />
 
       {/* Discharge Add/Edit Modal (Image 10) */}
@@ -1737,16 +1847,13 @@ export default function App() {
             <div className="p-4 flex flex-col gap-4 text-xs">
               <span className="font-bold text-slate-655 text-xs">전체 원장이 공유하는 인계 메모 대사:</span>
               <textarea
-                value={appMemo}
-                onChange={(e) => setAppMemo(e.target.value)}
+                value={tempMemo}
+                onChange={(e) => setTempMemo(e.target.value)}
                 className="w-full h-48 bg-yellow-50 border border-amber-305 rounded p-3 font-semibold text-slate-800 leading-normal text-xs font-mono outline-amber-400 shadow-inner"
               />
-              <div className="flex items-center justify-between mt-1">
-                <div className="flex items-center gap-1.5 text-emerald-700 font-bold text-[11px] animate-pulse">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 block"></span>
-                  <span>⌨️ 실시간 자동저장 중...</span>
-                </div>
-                <button onClick={() => setIsMemoOpen(false)} className="px-5 py-2 bg-slate-300 hover:bg-slate-405 border border-slate-400 rounded text-slate-800 font-bold font-sans cursor-pointer transition-colors text-xs">닫기</button>
+              <div className="flex justify-end gap-2 mt-1">
+                <button onClick={() => setIsMemoOpen(false)} className="px-4 py-2 bg-slate-300 hover:bg-slate-400 border border-slate-400 rounded font-bold cursor-pointer transition-colors text-slate-850 text-xs">취소</button>
+                <button onClick={handleSaveAppMemo} className="px-5 py-2 bg-emerald-500 hover:bg-emerald-600 border border-emerald-650 rounded text-white font-bold cursor-pointer transition-colors text-xs">저장 완료</button>
               </div>
             </div>
           </div>
